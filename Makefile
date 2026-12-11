@@ -13,4 +13,6 @@ m3: build
 .PHONY: m4
 m4: build
 	python3 test_m4.py
-	java -cp 'target/classes:target/dependency/*' tests/DiskFullCheck.java
+	mkdir -p target/m4-check
+	javac -cp target/classes -d target/m4-check tests/DiskFullCheck.java
+	java -cp 'target/m4-check:target/classes:target/dependency/*' DiskFullCheck
