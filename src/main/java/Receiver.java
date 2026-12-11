@@ -32,6 +32,27 @@ final class Receiver {
         System.out.println(server.getAddress().getPort());
     }
 
+    // THROUGH is a sender-provided watermark. Before sync completes, gaps can be in flight.
+    static void gaps(String file, String device, long through) throws SQLException {
+        if (through < 0 || through == Long.MAX_VALUE) throw new IllegalArgumentException("invalid watermark");
+        var ranges = new java.util.StringJoiner(",", "[", "]");
+        long next = 1;
+        try (var db = DriverManager.getConnection("jdbc:sqlite:" + file);
+             var query = db.prepareStatement("SELECT sequence FROM readings WHERE device=? AND sequence<=? ORDER BY sequence")) {
+            query.setString(1, device);
+            query.setLong(2, through);
+            try (var rows = query.executeQuery()) {
+                while (rows.next()) {
+                    long seen = rows.getLong(1);
+                    if (seen > next) ranges.add("[" + next + "," + (seen-1) + "]");
+                    next = seen+1;
+                }
+            }
+        }
+        if (next <= through) ranges.add("[" + next + "," + through + "]");
+        System.out.println(ranges);
+    }
+
     private static int store(String file, Reading r) {
         try (var db = DriverManager.getConnection("jdbc:sqlite:" + file);
              var insert = db.prepareStatement("""
