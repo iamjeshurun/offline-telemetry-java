@@ -10,4 +10,4 @@ GitHub Actions runs `make m1 m2 m3` in the repository's Docker test image for pu
 
 ## M4 functional retention
 
-`make m4` compares keep-oldest and keep-newest with a two-reading on-disk row budget, synthetic skewed capture timestamps, and two simultaneous reconnects. Acknowledged entries are eligible for eviction before pending entries. Sequence watermarks let the receiver report leading and trailing holes. A gap may be temporary until synchronization completes. The cap bounds retained rows per device. Physical SQLite file size and disk-full handling remain separate.
+`make m4` compares keep-oldest and keep-newest with a two-reading on-disk row budget, synthetic skewed capture timestamps, and two simultaneous reconnects. Acknowledged entries are eligible for eviction before pending entries. Sequence watermarks let the receiver report leading and trailing holes. A gap may be temporary until synchronization completes. The retention cap bounds retained rows per device. A separate SQLite page-limit fixture triggers SQLITE_FULL and verifies that the journal and sequence cursor recover without a partial write.

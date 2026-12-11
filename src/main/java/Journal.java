@@ -74,7 +74,7 @@ final class Journal implements AutoCloseable {
                 tx.execute("COMMIT");
                 return retained;
             } catch (RuntimeException | SQLException e) {
-                tx.execute("ROLLBACK");
+                try { tx.execute("ROLLBACK"); } catch (SQLException rollback) { e.addSuppressed(rollback); }
                 throw e;
             }
         }
