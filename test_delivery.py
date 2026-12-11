@@ -1,3 +1,4 @@
+import json
 import sqlite3
 import subprocess
 import tempfile
@@ -26,7 +27,11 @@ def main(drop=False):
                     assert db.execute("SELECT sum(acknowledged) FROM queue").fetchone() == (0,)
                 with sqlite3.connect(receiver) as db:
                     assert db.execute("SELECT count(*) FROM readings").fetchone() == (1,)
+            if drop:
+                assert json.loads(cli("status", device, capture_output=True, check=True).stdout) == {"pending":3,"acknowledged":0}
             cli("sync", device, url, check=True)
+            if drop:
+                assert json.loads(cli("status", device, capture_output=True, check=True).stdout) == {"pending":0,"acknowledged":3}
             with sqlite3.connect(receiver) as db:
                 receipts = db.execute("SELECT device,sequence,value,ingested FROM readings ORDER BY device,sequence").fetchall()
                 assert [r[:3] for r in receipts] == [("a",1,10),("a",2,11),("b",1,20)]
@@ -42,4 +47,5 @@ def main(drop=False):
 
 
 if __name__ == "__main__":
-    main()
+    import sys
+    main(drop="--drop-first" in sys.argv)

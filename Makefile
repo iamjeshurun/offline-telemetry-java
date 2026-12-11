@@ -6,3 +6,6 @@ m1: build
 .PHONY: m2
 m2: build
 	python3 test_delivery.py
+.PHONY: m3
+m3: build
+	python3 test_delivery.py --drop-first

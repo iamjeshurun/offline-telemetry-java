@@ -2,6 +2,16 @@ import java.net.URI;
 
 public class Telemetry {
     public static void main(String[] args) throws Exception {
+        if (args.length == 2 && args[0].equals("status")) {
+            try (var journal = new Journal(args[1]); var statement = journal.db.createStatement();
+                 var rows = statement.executeQuery("SELECT count(*), coalesce(sum(acknowledged),0) FROM queue")) {
+                rows.next();
+                long total = rows.getLong(1);
+                long sent = rows.getLong(2);
+                System.out.printf("{\"pending\":%d,\"acknowledged\":%d}%n", total - sent, sent);
+            }
+            return;
+        }
         if (args.length == 3 || args.length == 4) {
             if (args[0].equals("serve")) {
                 Receiver.serve(args[1], Integer.parseInt(args[2]), args.length == 4 && args[3].equals("--drop-first"));
@@ -16,6 +26,6 @@ public class Telemetry {
             }
             return;
         }
-        throw new IllegalArgumentException("capture DB DEVICE VALUE | sync DB URL | serve DB PORT [--drop-first]");
+        throw new IllegalArgumentException("status DB | capture DB DEVICE VALUE | sync DB URL | serve DB PORT [--drop-first]");
     }
 }
