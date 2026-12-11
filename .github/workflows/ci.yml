@@ -18,4 +18,4 @@ jobs:
       - name: Build test image
         run: docker build --tag codex-telemetry-functional .
       - name: Run functional milestones
-        run: docker run --rm --volume "$PWD:/work" codex-telemetry-functional make m1 m2 m3
+        run: docker run --rm --volume "$PWD:/work" codex-telemetry-functional make m1 m2 m3 m4
